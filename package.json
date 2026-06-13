@@ -1,18 +1,48 @@
 {
   "name": "raksha-ai",
   "version": "1.0.0",
+  "description": "Silent Emergency Response System - A React Native mobile app for emergency situations",
   "main": "index.js",
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": [
+          "react-native-volume-manager",
+          "sarvamai"
+        ]
+      }
+    }
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "clear": "expo start -c"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-navigation/bottom-tabs": "^7.18.0",
+    "@react-navigation/native": "^7.3.1",
+    "@react-navigation/stack": "^7.10.3",
     "expo": "~54.0.34",
+    "expo-av": "^16.0.8",
+    "expo-constants": "~18.0.13",
+    "expo-dev-client": "~6.0.21",
+    "expo-device": "~8.0.10",
+    "expo-location": "~19.0.8",
+    "expo-notifications": "~0.32.17",
     "expo-status-bar": "~3.0.9",
+    "expo-task-manager": "~14.0.9",
+    "firebase": "^12.14.0",
     "react": "19.1.0",
-    "react-native": "0.81.5"
+    "react-native": "0.81.5",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-maps": "1.20.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0",
+    "react-native-volume-manager": "^2.0.8",
+    "sarvamai": "^1.1.7"
   },
   "private": true
 }
