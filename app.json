@@ -50,7 +50,8 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_LOCATION",
-        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
       ]
     },
     "web": {
@@ -82,7 +83,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "d96c5d65-6d25-4add-b41e-e93f697b2a12"
+        "projectId": "6de54601-cc97-4747-b1c5-9fe818728fd9"
       }
     }
   }

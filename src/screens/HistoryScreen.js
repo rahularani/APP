@@ -108,12 +108,14 @@ export const HistoryScreen = ({ navigation }) => {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
       >
-        <Text style={[styles.title, { color: theme.text }]}>
-          Emergency History
-        </Text>
-        <Text style={[styles.description, { color: theme.textSecondary }]}>
-          Past emergency events and recordings
-        </Text>
+        <View style={styles.header}>
+          <Text style={[styles.title, { color: theme.text }]}>
+            Emergency History
+          </Text>
+          <Text style={[styles.description, { color: theme.textSecondary }]}>
+            Past emergency events and recordings
+          </Text>
+        </View>
 
         {history.length === 0 ? (
           <Card style={styles.emptyCard}>
@@ -219,14 +221,18 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
   },
+  header: {
+    marginBottom: spacing.lg,
+  },
   title: {
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.bold,
     marginBottom: spacing.xs,
+    textAlign: 'center',
   },
   description: {
     fontSize: fontSize.sm,
-    marginBottom: spacing.lg,
+    textAlign: 'center',
   },
   emptyCard: {
     alignItems: 'center',

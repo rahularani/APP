@@ -61,20 +61,22 @@ export const LoginScreen = ({ navigation }) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
-        style={[styles.container, { backgroundColor: theme.background }]}
+        style={[styles.container, { backgroundColor: '#F5F6FA' }]}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.text }]}>
-            🛡️ Raksha AI
+          <Text style={[styles.title, { color: '#0D0D0D' }]}>
+            🛡️ Raksha<Text style={{ color: '#2196F3' }}> AI</Text>
           </Text>
-          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+          <Text style={[styles.subtitle, { color: '#6B7280' }]}>
             Silent Emergency Response System
           </Text>
         </View>
 
-        <View style={styles.form}>
+        <View style={[styles.form, { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 24,
+          shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.08, shadowRadius: 20, elevation: 4 }]}>
           <Input
             label="Email"
             value={email}

@@ -90,23 +90,27 @@ export const startLocationTracking = async (onLocationUpdate) => {
       return { success: true };
     }
 
+    console.log('[Location] Starting foreground service with notification...');
     await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, {
       accuracy: Location.Accuracy.High,
       timeInterval: 5000,
       distanceInterval: 10,
       foregroundService: {
-        notificationTitle: 'Emergency Active',
-        notificationBody: 'Raksha AI is tracking your location',
-        notificationColor: '#FF0000'
+        notificationTitle: '🛡️ Guard Mode Active',
+        notificationBody: 'Raksha AI is monitoring for emergencies in background',
+        notificationColor: '#FF6B35'
       }
     });
 
-    console.log('[Location] Background tracking started ✅');
+    console.log('[Location] ✅ Background tracking started with foreground service');
+    console.log('[Location] 📱 Notification should now be visible in status bar');
     return { success: true };
   } catch (error) {
     // On Expo Go / Android without a proper dev build, the foreground service
     // permission is not available. Fall back to foreground polling silently.
-    console.log('[Location] Background service unavailable — using foreground polling');
+    console.log('[Location] ⚠️ Foreground service unavailable:', error.message);
+    console.log('[Location] 💡 This is expected in Expo Go - build a development APK for background support');
+    console.log('[Location] 🔄 Falling back to foreground polling...');
     _startForegroundPolling(onLocationUpdate);
     return { success: true, fallback: true };
   }

@@ -10,6 +10,7 @@ import {
   Alert
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
+import { Card } from '../components/Card';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
 import { registerUser } from '../services/authService';
@@ -76,16 +77,17 @@ export const RegisterScreen = ({ navigation }) => {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.text }]}>
-            Create Account
-          </Text>
-          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Join Raksha AI for safer tomorrow
-          </Text>
-        </View>
+        <Card style={styles.authCard}>
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: theme.text }]}>
+              Create Account
+            </Text>
+            <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+              Join Raksha AI for safer tomorrow
+            </Text>
+          </View>
 
-        <View style={styles.form}>
+          <View style={styles.form}>
           <Input
             label="Full Name"
             value={name}
@@ -135,6 +137,7 @@ export const RegisterScreen = ({ navigation }) => {
             variant="outline"
           />
         </View>
+      </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -148,6 +151,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: spacing.lg,
     paddingTop: spacing.xxl,
+    justifyContent: 'center',
+  },
+  authCard: {
+    padding: spacing.xl,
   },
   header: {
     alignItems: 'center',

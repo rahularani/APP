@@ -16,11 +16,12 @@ import { sendEmergencyAlert } from './notificationService';
  * Trigger SOS Alert
  * Creates an emergency event and notifies all emergency contacts
  */
-export const triggerSOS = async (userId, location, triggerType = 'manual') => {
+export const triggerSOS = async (userId, location, triggerType = 'manual', userName = 'User') => {
   try {
     // Create emergency event
     const emergencyRef = await addDoc(collection(db, 'emergency_events'), {
       userId,
+      userName,
       triggerType, // 'manual', 'codeword', 'volume', 'gesture'
       status: 'active',
       startTime: new Date().toISOString(),
@@ -129,7 +130,8 @@ export const uploadAudioRecording = async (emergencyId, audioUri) => {
 
     return { success: true, url: downloadUrl };
   } catch (error) {
-    console.error('Error uploading recording:', error.code, error.message);
+    // Silently log and return error - this is non-critical functionality
+    console.warn('[Storage] Recording upload failed:', error.message);
     return { success: false, error: error.message };
   }
 };

@@ -1,441 +1,347 @@
-# 🛡️ Raksha AI - Silent Emergency Response System
+# Raksha AI - Silent Emergency Response System
 
-A comprehensive React Native mobile application for silent emergency response, featuring hidden code word detection, volume button SOS, live GPS tracking, and automatic emergency contact notification.
+**Your Safety, Powered by AI**
 
-## 🎯 Features
+Raksha AI is a mobile emergency response application that enables users to silently trigger SOS alerts to emergency contacts and guardians through multiple detection methods.
 
-### ✅ **Authentication**
-- Email/password registration and login
-- Firebase Authentication
-- User profile management
-- Secure session handling
+---
 
-### ✅ **Emergency Contacts**
-- Add, edit, and delete trusted contacts
-- Store contact details (name, phone, email, relationship)
-- Multiple emergency contacts support
-- Contact management with Firebase Firestore
+## Features
 
-### ✅ **SOS Activation Methods**
+### Emergency Detection Methods
+- 🔴 **Manual SOS Button** - Quick tap emergency trigger
+- 🔊 **Volume Button Pattern** - Up→Up→Down sequence (works when app is open)
+- 🎤 **Voice Code Word** - Speak custom emergency phrase (works when screen is on)
+- 📳 **Shake Detection** - Vigorous shake 3 times (works in background with screen locked!) ⭐
 
-#### 1. **Manual SOS Button**
-- Large, accessible emergency button on home screen
-- Confirmation dialog before activation
-- Visual feedback with pulse animation
+### Core Features
+- 📍 **Real-time Location Tracking** - GPS tracking with foreground service
+- 📱 **SMS Notifications** - Automatic SMS to emergency contacts via Twilio
+- 👥 **Emergency Contacts** - Manage trusted contact list
+- 🛡️ **Guardian Mode** - Link parent/child accounts for real-time alerts
+- 📜 **Emergency History** - View past emergency events
+- 🎨 **Dark/Light Mode** - Adaptive UI theme
+- 🔐 **Secure Authentication** - Firebase Authentication
 
-#### 2. **Volume Button SOS** 🔊
-- Configurable button pattern (default: Up → Up → Down)
-- Background detection
-- Silent activation without screen interaction
+---
 
-#### 3. **Voice Code Word Detection** 🎤
-- Customizable emergency phrase
-- Continuous speech recognition
-- Silent background listening
-- Privacy-focused local processing
+## Tech Stack
 
-#### 4. **Gesture Recognition** ✋
-- Architecture for gesture-based SOS
-- Placeholder for open palm gesture
-- Extensible for camera-based detection
+- **Framework**: React Native (Expo SDK 54)
+- **Backend**: Firebase (Firestore, Authentication, Cloud Functions)
+- **SMS**: Twilio REST API
+- **Voice Recognition**: Sarvam AI Speech-to-Text API
+- **Maps**: Google Maps
+- **Build System**: EAS Build
 
-### ✅ **Live Location Tracking**
-- High-accuracy GPS positioning
-- Continuous location updates (configurable interval)
-- Background location tracking
-- Real-time location sharing with emergency contacts
-- Shareable tracking link generation
+---
 
-### ✅ **Audio Evidence Recording**
-- Automatic recording on SOS activation
-- High-quality audio capture
-- Secure upload to Firebase Storage
-- Recording URL stored with emergency event
+## Prerequisites
 
-### ✅ **Emergency Workflow**
-When SOS is activated:
-1. ✅ Create emergency event in Firestore
-2. ✅ Get current GPS location
-3. ✅ Start audio recording
-4. ✅ Begin location tracking
-5. ✅ Notify all emergency contacts (SMS, Email, Push)
-6. ✅ Show emergency active screen
-7. ✅ Continue updates until deactivated
-
-### ✅ **Emergency History**
-- Complete log of all emergency events
-- Event details:
-  - Date and time
-  - Duration
-  - Trigger type (manual, volume, voice, gesture)
-  - Start location
-  - Audio recording link
-  - Status (active, resolved)
-- View detailed event information
-- Access audio recordings
-
-### ✅ **Notification System**
-- Firebase Cloud Messaging integration
-- Push notifications to emergency contacts
-- Local notifications for status updates
-- Critical alert priority
-
-### ✅ **Settings & Configuration**
-- Configure emergency code word
-- Adjust location update frequency
-- Dark/Light theme support
-- Account management
-- Logout functionality
-
-### ✅ **UI/UX**
-- Material Design principles
-- Responsive layouts
-- Professional, modern interface
-- Dark and light mode support
-- Smooth animations
-- Accessibility considerations
-- Loading states and error handling
-
-## 📁 Project Structure
-
-```
-raksha-ai/
-├── App.js                          # Main app entry point
-├── app.json                        # Expo configuration
-├── package.json                    # Dependencies
-├── README.md                       # This file
-│
-├── src/
-│   ├── components/                 # Reusable UI components
-│   │   ├── Button.js              # Custom button component
-│   │   ├── Card.js                # Card container component
-│   │   ├── Input.js               # Input field component
-│   │   └── LoadingScreen.js       # Loading indicator
-│   │
-│   ├── screens/                    # App screens
-│   │   ├── LoginScreen.js         # Login screen
-│   │   ├── RegisterScreen.js      # Registration screen
-│   │   ├── HomeScreen.js          # Main dashboard with SOS
-│   │   ├── ContactsScreen.js      # Emergency contacts list
-│   │   ├── AddContactScreen.js    # Add/edit contact
-│   │   ├── HistoryScreen.js       # Emergency event history
-│   │   └── SettingsScreen.js      # App settings
-│   │
-│   ├── navigation/                 # Navigation setup
-│   │   ├── RootNavigator.js       # Root navigation container
-│   │   ├── AuthNavigator.js       # Auth stack navigator
-│   │   └── MainNavigator.js       # Main tab navigator
-│   │
-│   ├── contexts/                   # React Context providers
-│   │   ├── AuthContext.js         # Authentication state
-│   │   └── EmergencyContext.js    # Emergency state management
-│   │
-│   ├── services/                   # Business logic & API calls
-│   │   ├── authService.js         # Authentication operations
-│   │   ├── contactService.js      # Contact CRUD operations
-│   │   ├── emergencyService.js    # Emergency SOS functionality
-│   │   ├── locationService.js     # GPS and location tracking
-│   │   ├── audioService.js        # Audio recording
-│   │   ├── notificationService.js # Push notifications & alerts
-│   │   ├── volumeService.js       # Volume button detection
-│   │   └── speechService.js       # Speech recognition
-│   │
-│   ├── firebase/                   # Firebase configuration
-│   │   └── config.js              # Firebase initialization
-│   │
-│   ├── hooks/                      # Custom React hooks
-│   │   └── useTheme.js            # Theme management hook
-│   │
-│   ├── constants/                  # App constants
-│   │   └── theme.js               # Theme definitions
-│   │
-│   ├── utils/                      # Utility functions
-│   │
-│   └── assets/                     # Images, fonts, etc.
-│
-└── assets/                         # Expo default assets
-```
-
-## 🚀 Installation
-
-### Prerequisites
-
-- Node.js (v14 or higher)
+- Node.js 18+
 - npm or yarn
-- Expo CLI (`npm install -g expo-cli`)
-- iOS Simulator (for Mac) or Android Emulator
-- Firebase account
+- Expo account
+- Firebase project
+- Twilio account
+- Sarvam AI API key
 
-### Step 1: Clone and Install
+---
+
+## Installation
+
+### 1. Clone Repository
 
 ```bash
+git clone <your-repo-url>
 cd raksha-ai
+```
+
+### 2. Install Dependencies
+
+```bash
 npm install
 ```
 
-### Step 2: Firebase Setup
+### 3. Configure Environment Variables
 
-1. **Create Firebase Project**
-   - Go to [Firebase Console](https://console.firebase.google.com/)
-   - Create a new project named "Raksha AI"
+Copy `.env.example` to `.env` and fill in your credentials:
 
-2. **Enable Authentication**
-   - Navigate to Authentication → Sign-in method
-   - Enable Email/Password authentication
+```env
+# Firebase
+EXPO_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project_id.firebasestorage.app
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
+EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
 
-3. **Create Firestore Database**
-   - Navigate to Firestore Database
-   - Create database in production mode
-   - Set up security rules (see below)
+# Sarvam AI (Voice Recognition)
+EXPO_PUBLIC_SARVAM_API_KEY=your_sarvam_api_key
 
-4. **Enable Storage**
-   - Navigate to Storage
-   - Enable Firebase Storage
-   - Set up security rules (see below)
-
-5. **Get Configuration**
-   - Go to Project Settings → General
-   - Scroll to "Your apps" section
-   - Click "Add app" → Web
-   - Copy the configuration object
-
-6. **Update Firebase Config**
-   - Open `src/firebase/config.js`
-   - Replace placeholder values with your Firebase credentials:
-
-```javascript
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
+# Twilio (SMS)
+EXPO_PUBLIC_TWILIO_ACCOUNT_SID=your_account_sid
+EXPO_PUBLIC_TWILIO_AUTH_TOKEN=your_auth_token
+EXPO_PUBLIC_TWILIO_PHONE_NUMBER=+1234567890
 ```
 
-### Step 3: Firestore Security Rules
+### 4. Setup Firebase Functions
+
+```bash
+cd functions
+npm install
+cd ..
+```
+
+### 5. Deploy Firebase Functions
+
+```bash
+firebase login
+firebase use --add  # Select your Firebase project
+firebase deploy --only functions
+```
+
+---
+
+## Development
+
+### Run on Expo Go (Limited - No Background Features)
+
+```bash
+npx expo start
+```
+
+**Note**: Guard Mode background features will NOT work in Expo Go.
+
+### Build Development APK (Full Features)
+
+```bash
+# First time setup
+eas build:configure
+
+# Build APK
+eas build --profile development --platform android
+```
+
+---
+
+## Production Build
+
+### Build Production APK
+
+```bash
+eas build --profile production-apk --platform android
+```
+
+This creates an optimized APK ready for distribution.
+
+---
+
+## Project Structure
+
+```
+raksha-ai/
+├── assets/              # App icons, splash screens, images
+├── functions/           # Firebase Cloud Functions
+├── src/
+│   ├── components/      # Reusable UI components
+│   ├── constants/       # Theme and design system
+│   ├── contexts/        # React contexts (Auth, Emergency, Guardian)
+│   ├── firebase/        # Firebase configuration
+│   ├── hooks/           # Custom React hooks
+│   ├── navigation/      # Navigation setup
+│   ├── screens/         # App screens
+│   └── services/        # Core services
+│       ├── audioService.js
+│       ├── authService.js
+│       ├── contactService.js
+│       ├── emergencyService.js
+│       ├── guardService.js        # Guard Mode orchestration
+│       ├── guardianService.js     # Guardian alerts
+│       ├── locationService.js     # GPS + foreground service
+│       ├── notificationService.js # SMS via Twilio
+│       ├── shakeService.js        # Shake detection ⭐
+│       ├── speechService.js       # Voice recognition
+│       └── volumeService.js       # Volume button pattern
+├── .env                 # Environment variables (not in git)
+├── .env.example         # Environment template
+├── app.json             # Expo configuration
+├── eas.json             # EAS Build configuration
+├── firebase.json        # Firebase configuration
+└── package.json         # Dependencies
+```
+
+---
+
+## Key Services
+
+### Guard Mode (`guardService.js`)
+Orchestrates all detection methods and keeps app alive in background using foreground service.
+
+### Shake Detection (`shakeService.js`)
+Uses accelerometer to detect vigorous shaking. **This is the primary background trigger** as it works even with screen locked.
+
+### Location Service (`locationService.js`)
+Manages GPS tracking with foreground service notification: "🛡️ Guard Mode Active"
+
+### Speech Service (`speechService.js`)
+Continuous voice recognition using Sarvam AI. Records 2-second clips and checks for emergency words.
+
+### Volume Service (`volumeService.js`)
+Detects hardware volume button patterns. Works in foreground only (Android limitation).
+
+---
+
+## Testing
+
+### Test Guard Mode Background Operation
+
+1. **Build and install production APK** (not Expo Go!)
+2. **Activate Guard Mode** from Home screen
+3. **Check notification**: "🛡️ Guard Mode Active" should appear
+4. **Press Home button** (don't swipe away)
+5. **Test shake**: Vigorously shake phone 3 times within 2 seconds
+6. **Expected**: SOS triggers, SMS sent to emergency contacts
+
+### Test Individual Features
+
+- **Volume SOS**: Open app → Enable Volume SOS → Press Up→Up→Down
+- **Voice**: Open app → Enable Voice → Say "help me"
+- **Manual**: Tap big red SOS button
+- **Guardian Alert**: Link guardian account → Trigger SOS → Check guardian device
+
+---
+
+## Firestore Security Rules
+
+Update your Firestore rules to allow guardian access:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users collection
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Emergency contacts
     match /emergency_contacts/{contactId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
     
-    // Emergency events
     match /emergency_events/{eventId} {
-      allow read, write: if request.auth != null;
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null;
     }
     
-    // Location updates
     match /location_updates/{updateId} {
       allow read, write: if request.auth != null;
     }
-  }
-}
-```
-
-### Step 4: Storage Security Rules
-
-```javascript
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /recordings/{allPaths=**} {
-      allow read, write: if request.auth != null;
+    
+    match /guardians/{guardianId} {
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.guardianEmail == request.auth.token.email
+      );
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
     }
   }
 }
 ```
 
-### Step 5: Run the App
+---
 
-```bash
-# Start Expo development server
-npm start
+## Known Limitations
 
-# Or run on specific platform
-npm run ios     # iOS Simulator
-npm run android # Android Emulator
-npm run web     # Web browser
-```
+### Android Restrictions
+- **Volume buttons**: Only work when app is in foreground (Android system limitation)
+- **Voice recognition**: Pauses when screen is locked (Android security)
+- **Force kill**: Swiping app away stops all detection (normal Android behavior)
 
-## 📱 Testing the App
-
-### Test Volume Button SOS
-The volume button detection requires native modules. For testing:
-1. Use the "Start Listening" button in the Volume Button SOS card
-2. The app logs volume button patterns to console
-3. For full implementation, refer to notes in `volumeService.js`
-
-### Test Voice Code Word
-1. Go to Settings and set your code word (e.g., "help me")
-2. Return to Home screen
-3. Click "Start Listening" in Voice Code Word card
-4. For full implementation, refer to notes in `speechService.js`
-
-### Test Manual SOS
-1. Tap the large SOS button on home screen
-2. Confirm activation
-3. Observe:
-   - Location tracking starts
-   - Audio recording begins
-   - Emergency contacts receive notifications
-   - Emergency Active status displays
-
-## 🗄️ Database Structure
-
-### Collections
-
-#### `users`
-```javascript
-{
-  uid: string,
-  email: string,
-  name: string,
-  createdAt: timestamp,
-  emergencyCodeWord: string,
-  volumePattern: string,
-  locationFrequency: number
-}
-```
-
-#### `emergency_contacts`
-```javascript
-{
-  userId: string,
-  name: string,
-  phone: string,
-  email: string,
-  relationship: string,
-  createdAt: timestamp
-}
-```
-
-#### `emergency_events`
-```javascript
-{
-  userId: string,
-  triggerType: string, // 'manual', 'codeword', 'volume', 'gesture'
-  status: string,      // 'active', 'resolved'
-  startTime: timestamp,
-  endTime: timestamp,
-  startLocation: {
-    latitude: number,
-    longitude: number,
-    accuracy: number
-  },
-  recordingUrl: string
-}
-```
-
-#### `location_updates`
-```javascript
-{
-  emergencyId: string,
-  latitude: number,
-  longitude: number,
-  accuracy: number,
-  timestamp: timestamp
-}
-```
-
-## 🔧 Configuration Options
-
-### Location Tracking
-- Default update interval: 5 seconds
-- Configurable in Settings screen
-- Range: 1-60 seconds
-
-### Volume Button Pattern
-- Default: Up → Up → Down
-- Can be customized in code
-- Pattern timeout: 3 seconds
-
-### Emergency Code Word
-- Set in Settings screen
-- Case-insensitive matching
-- Continuous background listening
-
-## 🎨 Theming
-
-The app supports automatic light/dark mode switching:
-- Toggle in Settings
-- Respects system preferences when set to "auto"
-- Custom theme definitions in `src/constants/theme.js`
-
-## 📝 Implementation Notes
-
-### Volume Button Detection
-The current implementation provides architecture and simulation. For production:
-- Requires native module development (iOS & Android)
-- iOS: Use AVAudioSession and MPVolumeView
-- Android: Override onKeyDown for KEYCODE_VOLUME_*
-- See detailed notes in `src/services/volumeService.js`
-
-### Speech Recognition
-The current implementation provides architecture and simulation. For production:
-- Use iOS Speech Framework (SFSpeechRecognizer)
-- Use Android SpeechRecognizer API
-- Consider privacy: process locally, don't send to servers
-- Alternative: @react-native-voice/voice library
-- See detailed notes in `src/services/speechService.js`
-
-### Gesture Recognition
-Architecture provided for future implementation:
-- Use camera-based hand gesture detection
-- Consider ML Kit or TensorFlow Lite
-- Implement open palm gesture as MVP
-- Expandable to multiple gesture types
-
-## 🔒 Privacy & Security
-
-- All audio processing happens on-device
-- Location data encrypted in transit
-- Firebase security rules protect user data
-- Emergency contacts stored securely
-- Audio recordings stored in private Firebase Storage
-- No third-party tracking or analytics
-
-## 🚧 Future Enhancements
-
-- [ ] Real-time location map view
-- [ ] Web dashboard for tracking
-- [ ] SMS/Email integration via Cloud Functions
-- [ ] Video recording option
-- [ ] Integration with emergency services (911)
-- [ ] Fake call/screen feature
-- [ ] Shake-to-activate SOS
-- [ ] Battery optimization
-- [ ] Offline mode support
-- [ ] Multi-language support
-
-## 📄 License
-
-This project is created for educational and hackathon purposes.
-
-## 🤝 Contributing
-
-This is a hackathon MVP. Contributions and improvements are welcome!
-
-## 📞 Support
-
-For issues or questions, please create an issue in the repository.
+### Workarounds
+- **Shake detection** works in all states and is the recommended background trigger
+- Keep Guard Mode notification visible
+- Disable battery optimization for the app
 
 ---
 
-**⚠️ Important Safety Notice**
+## Troubleshooting
 
-Raksha AI is designed to assist in emergency situations but should not replace official emergency services. Always call your local emergency number (911, 112, etc.) when in immediate danger.
+### Guard Mode Stops in Background
+
+**Issue**: Detection stops after pressing Home button
+
+**Solution**:
+1. Check if notification "🛡️ Guard Mode Active" is visible
+2. If no notification → You're using Expo Go (build APK instead)
+3. Disable battery optimization: Settings → Apps → Raksha AI → Battery → Unrestricted
+4. Don't swipe app away (force kill) - use Home button instead
+
+### Shake Not Detecting
+
+**Too Sensitive**: Increase `SHAKE_THRESHOLD` in `src/services/shakeService.js`  
+**Not Sensitive Enough**: Decrease `SHAKE_THRESHOLD`
+
+### SMS Not Sending
+
+- Check Twilio credentials in `.env`
+- Verify Twilio phone number is active
+- Trial accounts can only send to verified numbers
+- Check Firebase Functions logs: `firebase functions:log`
 
 ---
 
-Built with ❤️ for safety and security.
+## Deployment
+
+### Google Play Store
+
+1. Build production AAB:
+   ```bash
+   eas build --profile production --platform android
+   ```
+
+2. Upload to Google Play Console
+3. Complete store listing
+4. Submit for review
+
+---
+
+## Contributing
+
+Contributions are welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+---
+
+## License
+
+[Your License Here]
+
+---
+
+## Support
+
+For issues and questions:
+- Create an issue on GitHub
+- Email: [your-email@example.com]
+
+---
+
+## Acknowledgments
+
+- **Expo** - React Native framework
+- **Firebase** - Backend infrastructure
+- **Twilio** - SMS delivery
+- **Sarvam AI** - Voice recognition
+- **React Native Community** - Various packages
+
+---
+
+**Built with ❤️ for emergency response and personal safety**

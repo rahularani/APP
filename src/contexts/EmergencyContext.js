@@ -2,13 +2,14 @@
 import React, { createContext, useState, useContext, useCallback } from 'react';
 import { triggerSOS, endSOS, updateEmergencyLocation } from '../services/emergencyService';
 import { startRecording, stopRecording } from '../services/audioService';
-import { uploadAudioRecording } from '../services/emergencyService';
 import { getCurrentLocation, startLocationTracking, stopLocationTracking } from '../services/locationService';
 import { showLocalNotification } from '../services/notificationService';
+import { useAuth } from './AuthContext';
 
 const EmergencyContext = createContext({});
 
 export const EmergencyProvider = ({ children }) => {
+  const { user } = useAuth();
   const [isEmergencyActive, setIsEmergencyActive] = useState(false);
   const [emergencyId, setEmergencyId] = useState(null);
   const [currentLocation, setCurrentLocation] = useState(null);
@@ -28,8 +29,11 @@ export const EmergencyProvider = ({ children }) => {
         : { latitude: 0, longitude: 0, accuracy: 0 };
       setCurrentLocation(location);
 
+      // Get user name from auth (if available)
+      const userName = user?.displayName || user?.email?.split('@')[0] || 'User';
+
       // Create emergency event and notify contacts
-      const sosResult = await triggerSOS(userId, location, triggerType);
+      const sosResult = await triggerSOS(userId, location, triggerType, userName);
       if (!sosResult.success) {
         throw new Error('Failed to trigger SOS');
       }
@@ -70,14 +74,11 @@ export const EmergencyProvider = ({ children }) => {
     try {
       console.log('🛑 Deactivating SOS');
 
-      // Stop audio recording
+      // Stop audio recording (don't upload - storage disabled)
       if (isRecording) {
-        const recordResult = await stopRecording();
-        if (recordResult.success && recordResult.uri && emergencyId) {
-          // Upload recording
-          await uploadAudioRecording(emergencyId, recordResult.uri);
-        }
+        await stopRecording();
         setIsRecording(false);
+        console.log('[SOS] Recording stopped (upload disabled)');
       }
 
       // Stop location tracking

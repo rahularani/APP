@@ -1,66 +1,108 @@
-// Reusable Button Component
+// Button Component — Professional interactive states
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
-import { spacing, borderRadius, fontSize, fontWeight } from '../constants/theme';
+import { spacing, borderRadius, fontSize, fontWeight, layout } from '../constants/theme';
 
-export const Button = ({ 
-  title, 
-  onPress, 
-  variant = 'primary', 
+export const Button = ({
+  title,
+  onPress,
+  variant = 'primary',
   size = 'medium',
   disabled = false,
   loading = false,
   style,
-  textStyle
+  textStyle,
 }) => {
   const { theme } = useTheme();
 
-  const getBackgroundColor = () => {
-    if (disabled) return theme.textLight;
+  const getStyle = () => {
+    if (disabled) return { backgroundColor: theme.disabled, borderWidth: 0 };
     
     switch (variant) {
       case 'primary':
-        return theme.primary;
+        return { 
+          backgroundColor: theme.primary,
+          borderWidth: 0,
+        };
+      
       case 'secondary':
-        return theme.secondary;
-      case 'success':
-        return theme.success;
+        return { 
+          backgroundColor: `${theme.primary}1A`,
+          borderWidth: 0,
+        };
+      
+      case 'ghost':
+        return { 
+          backgroundColor: `${theme.primary}14`,
+          borderWidth: 0,
+        };
+      
       case 'danger':
-        return theme.danger;
+        return { 
+          backgroundColor: `${theme.danger}14`,
+          borderWidth: 0,
+        };
+      
       case 'outline':
-        return 'transparent';
+        return { 
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          borderColor: `${theme.primary}44`,
+        };
+      
+      case 'success':
+        return {
+          backgroundColor: theme.success,
+          borderWidth: 0,
+        };
+      
       default:
-        return theme.primary;
+        return { backgroundColor: theme.primary, borderWidth: 0 };
     }
   };
 
   const getTextColor = () => {
-    if (variant === 'outline') {
-      return disabled ? theme.textLight : theme.primary;
+    if (disabled) return theme.textInverse;
+    
+    switch (variant) {
+      case 'outline':
+      case 'ghost':
+      case 'secondary':
+        return theme.primary;
+      
+      case 'danger':
+        return theme.danger;
+      
+      case 'success':
+        return theme.textInverse;
+      
+      default:
+        return theme.textInverse;
     }
-    return '#FFFFFF';
+  };
+
+  const getHeight = () => {
+    switch (size) {
+      case 'small':  return layout.buttonHeight.sm;
+      case 'large':  return layout.buttonHeight.lg;
+      default:       return layout.buttonHeight.md;
+    }
   };
 
   const getPadding = () => {
     switch (size) {
-      case 'small':
-        return { paddingVertical: spacing.sm, paddingHorizontal: spacing.md };
-      case 'large':
-        return { paddingVertical: spacing.lg, paddingHorizontal: spacing.xl };
-      default:
-        return { paddingVertical: spacing.md, paddingHorizontal: spacing.lg };
+      case 'small':  return { paddingVertical: 10, paddingHorizontal: spacing.md };
+      case 'large':  return { paddingVertical: 16, paddingHorizontal: spacing.xl };
+      default:       return { paddingVertical: 15, paddingHorizontal: spacing.lg };
     }
   };
 
   const getFontSize = () => {
     switch (size) {
-      case 'small':
-        return fontSize.sm;
-      case 'large':
-        return fontSize.lg;
-      default:
-        return fontSize.md;
+      case 'small':  return fontSize.sm;
+      case 'large':  return fontSize.lg;
+      default:       return fontSize.md;
     }
   };
 
@@ -68,31 +110,23 @@ export const Button = ({
     <TouchableOpacity
       style={[
         styles.button,
-        {
-          backgroundColor: getBackgroundColor(),
-          ...getPadding(),
-          borderWidth: variant === 'outline' ? 2 : 0,
-          borderColor: disabled ? theme.textLight : theme.primary,
-        },
-        style
+        { minHeight: getHeight() },
+        getPadding(),
+        getStyle(),
+        style,
       ]}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.7}
+      activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={getTextColor()} />
+        <ActivityIndicator color={getTextColor()} size="small" />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            {
-              color: getTextColor(),
-              fontSize: getFontSize(),
-            },
-            textStyle
-          ]}
-        >
+        <Text style={[
+          styles.text,
+          { color: getTextColor(), fontSize: getFontSize() },
+          textStyle,
+        ]}>
           {title}
         </Text>
       )}
@@ -102,12 +136,13 @@ export const Button = ({
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
-    fontWeight: fontWeight.semibold,
+    fontWeight: fontWeight.bold,
     textAlign: 'center',
-  }
+    letterSpacing: 0.3,
+  },
 });

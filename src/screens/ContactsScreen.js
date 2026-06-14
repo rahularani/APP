@@ -97,12 +97,14 @@ export const ContactsScreen = ({ navigation }) => {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
       >
-        <Text style={[styles.title, { color: theme.text }]}>
-          Emergency Contacts
-        </Text>
-        <Text style={[styles.description, { color: theme.textSecondary }]}>
-          These contacts will be notified during an emergency
-        </Text>
+        <View style={styles.header}>
+          <Text style={[styles.title, { color: theme.text }]}>
+            Emergency Contacts
+          </Text>
+          <Text style={[styles.description, { color: theme.textSecondary }]}>
+            These contacts will be notified during an emergency
+          </Text>
+        </View>
 
         {contacts.length === 0 ? (
           <Card style={styles.emptyCard}>
@@ -192,14 +194,18 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: 100,
   },
+  header: {
+    marginBottom: spacing.lg,
+  },
   title: {
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.bold,
     marginBottom: spacing.xs,
+    textAlign: 'center',
   },
   description: {
     fontSize: fontSize.sm,
-    marginBottom: spacing.lg,
+    textAlign: 'center',
   },
   emptyCard: {
     alignItems: 'center',
@@ -225,7 +231,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#DC2626',
+    backgroundColor: '#0EA5E9',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: spacing.md,

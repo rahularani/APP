@@ -18,7 +18,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { spacing, fontSize, fontWeight } from '../constants/theme';
 
-export const SettingsScreen = () => {
+export const SettingsScreen = ({ navigation }) => {
   const { theme, themeMode, setTheme } = useTheme();
   const { user, userProfile, setUserProfile } = useAuth();
   
@@ -93,7 +93,9 @@ export const SettingsScreen = () => {
       style={[styles.container, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.content}
     >
-      <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
+      </View>
 
       {/* Theme Settings */}
       <Card style={styles.section}>
@@ -144,6 +146,22 @@ export const SettingsScreen = () => {
           title="Save Settings"
           onPress={handleSaveSettings}
           loading={saving}
+        />
+      </Card>
+
+      {/* Guardian Settings */}
+      <Card accent="purple" elevation={2} style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          👨‍👩‍👧‍👦 Guardian Alerts
+        </Text>
+        <Text style={[styles.settingDescription, { color: theme.textSecondary }]}>
+          Link parent/guardian accounts to receive instant emergency alerts with live location tracking
+        </Text>
+        <Button
+          title="Setup Guardians"
+          onPress={() => navigation.navigate('GuardianSetup')}
+          variant="secondary"
+          style={{ marginTop: spacing.md }}
         />
       </Card>
 
@@ -199,10 +217,13 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
   },
+  header: {
+    marginBottom: spacing.lg,
+  },
   title: {
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.bold,
-    marginBottom: spacing.lg,
+    textAlign: 'center',
   },
   section: {
     marginBottom: spacing.md,

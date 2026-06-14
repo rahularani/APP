@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../contexts/AuthContext';
+import { Card } from '../components/Card';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
 import { addEmergencyContact, updateEmergencyContact } from '../services/contactService';
@@ -98,12 +99,15 @@ export const AddContactScreen = ({ navigation, route }) => {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={[styles.title, { color: theme.text }]}>
-          {isEditing ? 'Edit Contact' : 'Add Emergency Contact'}
-        </Text>
-        <Text style={[styles.description, { color: theme.textSecondary }]}>
-          This person will be notified during emergencies
-        </Text>
+        <Card style={styles.formCard}>
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: theme.text }]}>
+              {isEditing ? 'Edit Contact' : 'Add Emergency Contact'}
+            </Text>
+            <Text style={[styles.description, { color: theme.textSecondary }]}>
+              This person will be notified during emergencies
+            </Text>
+          </View>
 
         <View style={styles.form}>
           <Input
@@ -154,6 +158,7 @@ export const AddContactScreen = ({ navigation, route }) => {
             variant="outline"
           />
         </View>
+      </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -165,15 +170,25 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
+    justifyContent: 'center',
+    flexGrow: 1,
+  },
+  formCard: {
+    padding: spacing.xl,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: spacing.xl,
   },
   title: {
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.bold,
     marginBottom: spacing.xs,
+    textAlign: 'center',
   },
   description: {
     fontSize: fontSize.sm,
-    marginBottom: spacing.xl,
+    textAlign: 'center',
   },
   form: {
     width: '100%',

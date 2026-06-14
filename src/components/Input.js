@@ -1,8 +1,8 @@
-// Reusable Input Component
+// Input Component — Professional design with focus states
 import React, { useState } from 'react';
-import { View, TextInput, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, TextInput, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
-import { spacing, borderRadius, fontSize } from '../constants/theme';
+import { spacing, borderRadius, fontSize, fontWeight } from '../constants/theme';
 
 export const Input = ({
   label,
@@ -19,87 +19,86 @@ export const Input = ({
   ...props
 }) => {
   const { theme } = useTheme();
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={[styles.container, style]}>
       {label && (
-        <Text style={[styles.label, { color: theme.text }]}>
+        <Text style={[styles.label, { color: focused ? theme.primary : theme.textLight }]}>
           {label}
         </Text>
       )}
-      
-      <View style={styles.inputContainer}>
+      <View style={styles.row}>
         <TextInput
           style={[
             styles.input,
             {
-              backgroundColor: theme.surface,
-              color: theme.text,
-              borderColor: error ? theme.danger : theme.border,
-              height: multiline ? numberOfLines * 40 : 50,
-            }
+              backgroundColor: theme.inputBg,
+              borderColor: error ? theme.danger : (focused ? theme.primary : theme.inputBorder),
+              borderWidth: focused ? 2 : 1.5,
+              color: theme.inputText,
+              height: multiline ? numberOfLines * 44 : 52,
+            },
           ]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={theme.textLight}
-          secureTextEntry={secureTextEntry && !isPasswordVisible}
+          placeholderTextColor={theme.inputPlaceholder}
+          secureTextEntry={secureTextEntry && !visible}
           multiline={multiline}
           numberOfLines={numberOfLines}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           {...props}
         />
-        
         {secureTextEntry && (
-          <TouchableOpacity
-            style={styles.eyeIcon}
-            onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+          <TouchableOpacity 
+            style={styles.eye} 
+            onPress={() => setVisible(!visible)}
+            hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
           >
-            <Text style={{ color: theme.textSecondary }}>
-              {isPasswordVisible ? '👁️' : '👁️‍🗨️'}
-            </Text>
+            <Text style={{ fontSize: 18 }}>{visible ? '👁️' : '👁️‍🗨️'}</Text>
           </TouchableOpacity>
         )}
       </View>
-      
-      {error && (
-        <Text style={[styles.error, { color: theme.danger }]}>
-          {error}
-        </Text>
-      )}
+      {error && <Text style={[styles.err, { color: theme.danger }]}>{error}</Text>}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.md,
-  },
+  container: { marginBottom: spacing.md },
   label: {
-    fontSize: fontSize.sm,
-    fontWeight: '600',
-    marginBottom: spacing.xs,
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.bold,
+    marginBottom: 7,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    transition: '0.2s',
   },
-  inputContainer: {
-    position: 'relative',
-  },
+  row: { position: 'relative' },
   input: {
-    borderWidth: 1,
-    borderRadius: borderRadius.md,
+    width: '100%',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: fontSize.md,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: borderRadius.input,
+    fontSize: 16,
+    fontWeight: fontWeight.medium,
   },
-  eyeIcon: {
+  eye: {
     position: 'absolute',
     right: spacing.md,
     top: '50%',
-    transform: [{ translateY: -12 }],
+    marginTop: -12,
+    padding: spacing.xs,
   },
-  error: {
-    fontSize: fontSize.xs,
-    marginTop: spacing.xs,
-  }
+  err: { 
+    fontSize: fontSize.xs, 
+    marginTop: spacing.xs, 
+    fontWeight: fontWeight.medium,
+    paddingLeft: spacing.xs / 2,
+  },
 });

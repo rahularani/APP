@@ -1,40 +1,40 @@
 // Notification Service
-// SMS is sent directly to Twilio's REST API from the app (no backend needed).
+// Emergency SMS sent via Twilio REST API
 // expo-notifications is stubbed in Expo Go (not supported there).
 
 import Constants from 'expo-constants';
 
 const isExpoGo = Constants.appOwnership === 'expo';
 
-// ─── Pure-JS base64 encoder (btoa is undefined in React Native / Hermes) ─────
-const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const base64Encode = (str) => {
-  const bytes = Array.from(str).map((c) => c.charCodeAt(0));
-  let result = '';
-  for (let i = 0; i < bytes.length; i += 3) {
-    const b0 = bytes[i], b1 = bytes[i + 1] ?? 0, b2 = bytes[i + 2] ?? 0;
-    result +=
-      BASE64_CHARS[b0 >> 2] +
-      BASE64_CHARS[((b0 & 3) << 4) | (b1 >> 4)] +
-      (bytes[i + 1] !== undefined ? BASE64_CHARS[((b1 & 15) << 2) | (b2 >> 6)] : '=') +
-      (bytes[i + 2] !== undefined ? BASE64_CHARS[b2 & 63] : '=');
-  }
-  return result;
-};
-
 // ─── Twilio config ────────────────────────────────────────────────────────────
-// Values come from .env (never committed to git).
-// .env is in .gitignore — copy .env.example and fill in your credentials.
-const TWILIO_SID   = process.env.EXPO_PUBLIC_TWILIO_ACCOUNT_SID;
-const TWILIO_TOKEN = process.env.EXPO_PUBLIC_TWILIO_AUTH_TOKEN;
-const TWILIO_FROM  = process.env.EXPO_PUBLIC_TWILIO_PHONE_NUMBER;
+const TWILIO_ACCOUNT_SID = process.env.EXPO_PUBLIC_TWILIO_ACCOUNT_SID;
+const TWILIO_AUTH_TOKEN  = process.env.EXPO_PUBLIC_TWILIO_AUTH_TOKEN;
+const TWILIO_PHONE       = process.env.EXPO_PUBLIC_TWILIO_PHONE_NUMBER;
+const TWILIO_URL         = `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`;
 
-const TWILIO_URL = `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_SID}/Messages.json`;
+// Base64 encode for Twilio Basic Auth (pure JS implementation)
+function base64Encode(str) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+  let output = '';
+  let i = 0;
+  
+  while (i < str.length) {
+    const a = str.charCodeAt(i++);
+    const b = i < str.length ? str.charCodeAt(i++) : 0;
+    const c = i < str.length ? str.charCodeAt(i++) : 0;
+    
+    const bitmap = (a << 16) | (b << 8) | c;
+    
+    output += chars[(bitmap >> 18) & 63];
+    output += chars[(bitmap >> 12) & 63];
+    output += b ? chars[(bitmap >> 6) & 63] : '=';
+    output += c ? chars[bitmap & 63] : '=';
+  }
+  
+  return output;
+}
 
-// Quick sanity check on startup
-console.log('[SMS] Twilio ready — SID:', TWILIO_SID, '| From:', TWILIO_FROM);
-
-// ─── Stub used in Expo Go for push notifications ──────────────────────────────
+// ─── Stub used in Expo Go for push notifications ─────────────────────────────
 const stub = (name) => async (..._args) => {
   console.log(`[Notifications] '${name}' skipped — not supported in Expo Go`);
   return { success: false, error: 'Not supported in Expo Go' };
@@ -59,46 +59,78 @@ const getImpl = async () => {
   return _impl;
 };
 
-// ─── Core: send one SMS via Twilio REST ───────────────────────────────────────
+// ─── Core: send SMS via Twilio ───────────────────────────────────────────────
 const sendTwilioSMS = async (toPhone, message) => {
-  if (!TWILIO_SID || !TWILIO_TOKEN || !TWILIO_FROM) {
-    console.warn('[SMS] Twilio env vars missing — check .env');
+  if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_PHONE) {
+    console.error('[SMS] Twilio credentials not configured');
     return { success: false, error: 'Twilio not configured' };
   }
 
-  // Debug: confirm what credentials the app is actually using
-  console.log('[SMS] Using SID:', TWILIO_SID);
-  console.log('[SMS] Token starts with:', TWILIO_TOKEN?.slice(0, 6), '... length:', TWILIO_TOKEN?.length);
-  console.log('[SMS] From:', TWILIO_FROM);
+  // Ensure phone number has country code
+  let formattedPhone = toPhone.trim();
+  
+  // If number doesn't start with +, add it
+  if (!formattedPhone.startsWith('+')) {
+    // Remove any spaces, dashes, or parentheses
+    formattedPhone = formattedPhone.replace(/[\s\-()]/g, '');
+    
+    // Indian mobile numbers: 10 digits starting with 6, 7, 8, or 9
+    if (formattedPhone.length === 10 && /^[6-9]\d{9}$/.test(formattedPhone)) {
+      formattedPhone = '+91' + formattedPhone;
+      console.log('[SMS] Detected Indian number, adding +91');
+    }
+    // If it's 12 digits starting with 91 (India with 91 prefix), add +
+    else if (formattedPhone.length === 12 && formattedPhone.startsWith('91')) {
+      formattedPhone = '+' + formattedPhone;
+      console.log('[SMS] Detected Indian number with 91 prefix, adding +');
+    }
+    // US numbers: 10 digits NOT starting with 6-9
+    else if (formattedPhone.length === 10 && /^\d{10}$/.test(formattedPhone)) {
+      formattedPhone = '+1' + formattedPhone;
+      console.log('[SMS] Detected US number, adding +1');
+    }
+    // If it's 11 digits starting with 1 (US with 1 prefix), add +
+    else if (formattedPhone.length === 11 && formattedPhone.startsWith('1')) {
+      formattedPhone = '+' + formattedPhone;
+      console.log('[SMS] Detected US number with 1 prefix, adding +');
+    }
+    // Otherwise, try to guess based on length
+    else {
+      console.warn('[SMS] Ambiguous format, adding + only:', formattedPhone);
+      formattedPhone = '+' + formattedPhone;
+    }
+  }
 
-  // Twilio requires E.164 format: strip everything except digits and leading +
-  const to = toPhone.startsWith('+')
-    ? toPhone.replace(/[^\d+]/g, '')
-    : '+91' + toPhone.replace(/\D/g, ''); // default to India if no country code
-
-  const body = new URLSearchParams({ To: to, From: TWILIO_FROM, Body: message });
-
-  // Use pure-JS base64 encoder — Buffer and btoa are both unavailable in Hermes
-  const credentials = base64Encode(`${TWILIO_SID}:${TWILIO_TOKEN}`);
+  console.log('[SMS] Twilio sending to:', formattedPhone);
 
   try {
+    // Prepare Basic Auth
+    const authString = `${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`;
+    const authHeader = `Basic ${base64Encode(authString)}`;
+
+    // Prepare form data
+    const formData = new URLSearchParams();
+    formData.append('To', formattedPhone);
+    formData.append('From', TWILIO_PHONE);
+    formData.append('Body', message);
+
     const res = await fetch(TWILIO_URL, {
-      method:  'POST',
+      method: 'POST',
       headers: {
-        'Authorization': `Basic ${credentials}`,
-        'Content-Type':  'application/x-www-form-urlencoded',
+        'Authorization': authHeader,
+        'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: body.toString(),
+      body: formData.toString(),
     });
 
     const data = await res.json();
 
     if (!res.ok) {
-      console.error(`[SMS] Twilio error ${res.status}:`, data.message || data);
-      return { success: false, error: data.message || `HTTP ${res.status}` };
+      console.error(`[SMS] Twilio error ${res.status}:`, data.message || data.code);
+      return { success: false, error: data.message || `Error ${res.status}` };
     }
 
-    console.log(`[SMS] ✅ Sent to ${to} — SID: ${data.sid}`);
+    console.log(`[SMS] ✅ Sent to ${formattedPhone} — SID: ${data.sid}`);
     return { success: true, sid: data.sid };
   } catch (err) {
     console.error('[SMS] Network error:', err.message);
@@ -148,37 +180,15 @@ export const getPushToken = isExpoGo
 
 /**
  * sendEmergencyAlert — called per contact from emergencyService.
- * Sends a real SMS via Twilio REST API directly from the app.
+ * Sends a real SMS via Twilio.
  */
 export const sendEmergencyAlert = async (phone, email, location, emergencyId) => {
-  const mapsUrl  = `https://maps.google.com/?q=${location.latitude},${location.longitude}`;
-  const trackUrl = `https://rakshaai.app/track/${emergencyId}`;
-  const message  =
-    `🚨 EMERGENCY ALERT from Raksha AI\n` +
-    `Your contact may be in danger!\n\n` +
-    `📍 Location: ${mapsUrl}\n` +
-    `🔴 Live Track: ${trackUrl}\n` +
-    `🕐 Time: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}\n\n` +
-    `Please check on them or call emergency services immediately.`;
+  const mapsUrl = `https://maps.google.com/?q=${location.latitude},${location.longitude}`;
+  
+  // Short message to fit in 160 characters (single SMS)
+  const message = `🚨 EMERGENCY! Your contact needs help. Location: ${mapsUrl}`;
 
-  const result = await sendTwilioSMS(phone, message);
-
-  if (result.success && !isExpoGo) {
-    // Also show a local push notification confirming the SMS was sent
-    try {
-      const { Notifications } = await getImpl();
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: '🚨 SMS Alert Sent',
-          body:  `Emergency SMS sent to ${phone}`,
-          sound: true,
-        },
-        trigger: null,
-      });
-    } catch (_) {}
-  }
-
-  return result;
+  return sendTwilioSMS(phone, message);
 };
 
 export const showLocalNotification = isExpoGo
@@ -190,6 +200,7 @@ export const showLocalNotification = isExpoGo
           content: { title, body, data, sound: true },
           trigger: null,
         });
+        console.log(`[Notification] Shown: ${title}`);
         return { success: true };
       } catch (error) {
         console.error('Error showing notification:', error);
@@ -210,7 +221,7 @@ export const cancelAllNotifications = isExpoGo
       }
     };
 
-// Kept for backward compat — no longer needed but don't break imports
+// Kept for backward compat
 export const triggerEmergencySMS = async () => ({ success: true });
 
 export const notificationService = {

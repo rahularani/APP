@@ -29,6 +29,19 @@ export const requestAudioPermissions = async () => {
  */
 export const startRecording = async () => {
   try {
+    // Clean up any existing recording first
+    if (recording) {
+      console.log('[Audio] Cleaning up existing recording...');
+      try {
+        await recording.stopAndUnloadAsync();
+      } catch (e) {
+        // Ignore cleanup errors
+      }
+      recording = null;
+      // Wait for cleanup
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+
     // Request permissions first
     const permissionResult = await requestAudioPermissions();
     if (!permissionResult.success) {
@@ -42,15 +55,20 @@ export const startRecording = async () => {
       staysActiveInBackground: true,
     });
 
+    // Wait a bit more before creating recording
+    await new Promise(resolve => setTimeout(resolve, 200));
+
     // Start recording
     const { recording: newRecording } = await Audio.Recording.createAsync(
       Audio.RecordingOptionsPresets.HIGH_QUALITY
     );
 
     recording = newRecording;
+    console.log('[Audio] Recording started successfully');
     return { success: true };
   } catch (error) {
-    console.error('Error starting recording:', error);
+    console.error('Error starting recording:', error.message);
+    recording = null;
     return { success: false, error: error.message };
   }
 };

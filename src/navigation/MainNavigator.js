@@ -12,6 +12,8 @@ import { AddContactScreen } from '../screens/AddContactScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { EventDetailsScreen } from '../screens/EventDetailsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { GuardianSetupScreen } from '../screens/GuardianSetupScreen';
+import { GuardianAlertScreen } from '../screens/GuardianAlertScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -92,6 +94,10 @@ export const MainNavigator = () => {
         tabBarStyle: {
           backgroundColor: theme.surface,
           borderTopColor: theme.border,
+          borderTopWidth: 1,
+          height: 66,
+          borderRadius: 20,
+          paddingBottom: 8,
         },
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textLight,

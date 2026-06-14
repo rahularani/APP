@@ -18,6 +18,7 @@
 import { AppState } from 'react-native';
 import { volumeButtonDetector } from './volumeService';
 import { speechRecognitionService } from './speechService';
+import { shakeService } from './shakeService';
 import {
   getCurrentLocation,
   startLocationTracking,
@@ -48,11 +49,20 @@ class GuardService {
 
     try {
       // Reuse locationService's shared foreground service task — no duplicate service
-      await startLocationTracking((loc) => {
+      console.log('[Guard] Starting location tracking with foreground service...');
+      const locResult = await startLocationTracking((loc) => {
         if (this._onStatusChange) {
           this._onStatusChange('active', `📍 ${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)}`);
         }
       });
+
+      // Check if foreground service is actually running
+      if (locResult.fallback) {
+        console.warn('[Guard] ⚠️ Foreground service unavailable — background operation LIMITED');
+        console.warn('[Guard] 💡 Build a development/production APK for full background support');
+      } else {
+        console.log('[Guard] ✅ Foreground service started — notification should be visible');
+      }
 
       // Start all detectors
       await this._startDetectors();
@@ -61,13 +71,21 @@ class GuardService {
       this._appStateSub = AppState.addEventListener('change', (state) => {
         if (state === 'active' && this.isActive) {
           console.log('[Guard] App foregrounded — detectors still running');
+        } else if (state === 'background' && this.isActive) {
+          console.log('[Guard] App backgrounded — detectors should continue running');
         }
       });
 
       this.isActive = true;
       console.log('[Guard] Guard Mode active ✅');
       if (this._onStatusChange) this._onStatusChange('active', 'Monitoring...');
-      return { success: true };
+      return { 
+        success: true, 
+        foregroundOnly: locResult.fallback,
+        message: locResult.fallback 
+          ? 'Background limited in Expo Go. Build APK for full support.' 
+          : 'Background monitoring active'
+      };
     } catch (error) {
       console.error('[Guard] Failed to start:', error.message);
       // Fall back to foreground-only (no persistent notification)
@@ -75,7 +93,11 @@ class GuardService {
       await this._startDetectors();
       this.isActive = true;
       if (this._onStatusChange) this._onStatusChange('active', 'Monitoring (foreground only)');
-      return { success: true, foregroundOnly: true };
+      return { 
+        success: true, 
+        foregroundOnly: true,
+        message: 'Foreground only. Build APK for background support.'
+      };
     }
   }
 
@@ -86,6 +108,7 @@ class GuardService {
     volumeButtonDetector.offPress();
     volumeButtonDetector.stopListening();
     speechRecognitionService.stopListening();
+    shakeService.stopListening();
 
     // Stop shared location service
     await stopLocationTracking().catch(() => {});
@@ -122,7 +145,7 @@ class GuardService {
       }
     };
 
-    // Volume button pattern
+    // Volume button pattern (works in foreground only)
     volumeButtonDetector.onPress((pattern) => {
       if (this._onStatusChange && pattern.length > 0) {
         this._onStatusChange('active', `🔊 Vol: ${pattern.join('→')}`);
@@ -131,7 +154,7 @@ class GuardService {
     const volResult = await volumeButtonDetector.startListening(() => onSOS('volume'));
     this._volumeHardware = volResult?.hardwareDetection || false;
 
-    // Voice code word via Sarvam AI
+    // Voice code word via Sarvam AI (works in foreground only)
     speechRecognitionService.onTranscript((text) => {
       if (this._onStatusChange) this._onStatusChange('active', `🗣 "${text}"`);
     });
@@ -140,7 +163,13 @@ class GuardService {
       () => onSOS('codeword')
     );
 
-    console.log('[Guard] All detectors running — hardware volume:', this._volumeHardware);
+    // Shake detection (WORKS IN BACKGROUND! ✅)
+    await shakeService.startListening(() => onSOS('shake'));
+
+    console.log('[Guard] All detectors running:');
+    console.log('  • Volume buttons (foreground only):', this._volumeHardware ? '✅' : '⚠️');
+    console.log('  • Voice recognition (foreground only): ✅');
+    console.log('  • Shake detection (background): ✅');
   }
 }
 
